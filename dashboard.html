@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Matrículas - Vestibular FSA 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl z-10">
+        <div>
+            <div class="p-5 border-b border-slate-800 flex items-center space-x-3">
+                <i class="fa-solid fa-graduation-cap text-2xl text-blue-400"></i>
+                <div>
+                    <h1 class="font-bold text-lg tracking-wide">FSA 2026</h1>
+                    <span class="text-xs text-slate-400 font-mono">v2.0 (Neon Engine)</span>
+                </div>
+            </div>
+            <nav class="p-4 space-y-2">
+                <button onclick="mudarAba('geral')" id="btn-geral" class="aba-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl bg-blue-600 text-white font-medium transition-all text-left">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>Visão Geral</span>
+                </button>
+                <button onclick="mudarAba('graduacao')" id="btn-graduacao" class="aba-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white font-medium transition-all text-left">
+                    <i class="fa-solid fa-user-graduate w-5 text-center"></i>
+                    <span>Graduação</span>
+                </button>
+                <button onclick="mudarAba('pos')" id="btn-pos" class="aba-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white font-medium transition-all text-left">
+                    <i class="fa-solid fa-award w-5 text-center"></i>
+                    <span>Pós-Graduação</span>
+                </button>
+                <button onclick="mudarAba('injetadas')" id="btn-injetadas" class="aba-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white font-medium transition-all text-left">
+                    <i class="fa-solid fa-database w-5 text-center"></i>
+                    <span>Matrículas Injetadas</span>
+                </button>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-slate-800 text-xs text-slate-500 text-center font-mono">
+            FSA © 2026 • Operação Metas
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-y-auto bg-gray-100">
+        
+        <header class="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between shadow-sm sticky top-0 z-50">
+            <div>
+                <h2 id="tituloPagina" class="text-xl font-bold text-gray-800">Painel Geral de Performance</h2>
+                <p class="text-xs text-gray-500">Monitoramento analítico em tempo real integrado ao banco Neon.</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="flex h-3 w-3 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <span id="statusApi" class="text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full border border-gray-200">Conectando...</span>
+            </div>
+        </header>
+
+        <div class="p-8 space-y-8">
+
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80 flex items-center justify-between">
+                    <div>
+                        <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Total Matrículas (Escopo)</span>
+                        <span id="cardTotalMatriculas" class="text-3xl font-extrabold text-slate-900 font-mono">0</span>
+                    </div>
+                    <div class="p-3 bg-blue-50 rounded-xl text-blue-600"><i class="fa-solid fa-users text-2xl"></i></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80 flex items-center justify-between">
+                    <div>
+                        <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Cursos Ativos</span>
+                        <span id="cardTotalCursos" class="text-3xl font-extrabold text-slate-900 font-mono">0</span>
+                    </div>
+                    <div class="p-3 bg-purple-50 rounded-xl text-purple-600"><i class="fa-solid fa-book-open text-2xl"></i></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80 flex items-center justify-between">
+                    <div>
+                        <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Concursos Distintos</span>
+                        <span id="cardTotalConcursos" class="text-3xl font-extrabold text-slate-900 font-mono">0</span>
+                    </div>
+                    <div class="p-3 bg-emerald-50 rounded-xl text-emerald-600"><i class="fa-solid fa-file-signature text-2xl"></i></div>
+                </div>
+            </section>
+
+            <section id="secaoMetasAtendentes" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-red-500"></i> Auditoria de Metas Diárias por Atendente
+                        </h3>
+                        <p class="text-xs text-gray-500">Métricas individuais baseadas nos dias ativos trabalhados.</p>
+                    </div>
+                    <div class="w-full md:w-64">
+                        <select id="filtroAtendente" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-700 font-medium text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="">Selecione um atendente...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="painelMetasAtendente" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-gray-100">
+                    <div class="bg-emerald-50/50 border border-emerald-100 p-4 rounded-xl text-center">
+                        <span class="block text-xs font-bold text-emerald-700 uppercase tracking-wide">Dias de Meta Cumprida</span>
+                        <span id="metasBatidas" class="text-3xl font-black text-emerald-600 font-mono">0</span>
+                    </div>
+                    <div class="bg-amber-50/50 border border-amber-100 p-4 rounded-xl text-center">
+                        <span class="block text-xs font-bold text-amber-700 uppercase tracking-wide">Dias Abaixo da Meta</span>
+                        <span id="metasNaoBatidas" class="text-3xl font-black text-amber-500 font-mono">0</span>
+                    </div>
+                    <div class="border border-gray-100 rounded-xl bg-white p-3 max-h-36 overflow-y-auto space-y-1" id="listaDiasMetas">
+                    </div>
+                </div>
+            </section>
+
+            <section id="areaGraficos" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-sm font-bold text-gray-800 mb-4 uppercase tracking-wider">Top Vendedores (Desempenho)</h3>
+                    <div class="h-64 relative"><canvas id="graficoVendedores"></canvas></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-sm font-bold text-gray-800 mb-4 uppercase tracking-wider">Demanda Geral por Tipo</h3>
+                    <div class="h-64 relative"><canvas id="graficoCursos"></canvas></div>
+                </div>
+            </section>
+
+            <section id="secaoTabela" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                    <h3 id="tituloTabela" class="text-sm font-bold text-gray-800 uppercase tracking-wider">Últimos Registros</h3>
+                    <span class="text-xs text-gray-400 font-medium">Exibindo histórico operacional</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 bg-gray-100/50 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                <th class="p-4">Data</th>
+                                <th class="p-4">Aluno</th>
+                                <th class="p-4">Curso Selecionado</th>
+                                <th class="p-4">Vendedor</th>
+                                <th class="p-4">Nível</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaCorpo" class="divide-y divide-gray-100 text-sm text-gray-700">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const URL_API_GOOGLE = "https://script.google.com/macros/s/AKfycbyGoW3n9tsdvv7bMGfG7GUF-2tyMBxJTVhP3UI4fXoPamfjgnRVGL0UQz7KYXxXhuxD/exec";
+        const TOKEN_SEGURO = "FSA_Vestibular_Inverno_2026_Secure";
+        const META_DIARIA_VENDEDOR = 2; 
+
+        let dadosGlobais = [];
+        let abaAtiva = "geral";
+        let chartVendedores = null;
+        let chartConcursos = null;
+
+        function mudarAba(novaAba) {
+            abaAtiva = novaAba;
+            
+            document.querySelectorAll('.aba-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-800');
+            });
+            
+            const targetBtn = document.getElementById(`btn-${novaAba}`);
+            if (targetBtn) {
+                targetBtn.classList.add('bg-blue-600', 'text-white');
+                targetBtn.classList.remove('text-slate-400', 'hover:bg-slate-800');
+            }
+
+            document.getElementById("filtroAtendente").value = "";
+            document.getElementById("painelMetasAtendente").classList.add("hidden");
+
+            const secaoMetas = document.getElementById("secaoMetasAtendentes");
+            const areaCharts = document.getElementById("areaGraficos");
+            const secaoTabela = document.getElementById("secaoTabela");
+            const tituloPagina = document.getElementById("tituloPagina");
+
+            if (novaAba === "injetadas") {
+                tituloPagina.innerText = "Log de Matrículas Injetadas (Lote)";
+                secaoMetas.classList.add("hidden");
+                areaCharts.classList.add("hidden");
+                secaoTabela.classList.remove("hidden");
+                document.getElementById("tituloTabela").innerText = "Lista Geral de Injeções no Neon (Histórico de Carga)";
+            } else {
+                secaoMetas.classList.remove("hidden");
+                areaCharts.classList.remove("hidden");
+                secaoTabela.classList.remove("hidden");
+                document.getElementById("tituloTabela").innerText = "Últimos Registros do Escopo";
+                
+                if (novaAba === "geral") tituloPagina.innerText = "Painel Geral de Performance";
+                if (novaAba === "graduacao") tituloPagina.innerText = "Análise Exclusiva: Graduação";
+                if (novaAba === "pos") tituloPagina.innerText = "Análise Exclusiva: Pós-Graduação";
+            }
+
+            processarDados();
+        }
+
+        function processarDados() {
+            let filtrados = [];
+
+            if (!Array.isArray(dadosGlobais) || dadosGlobais.length === 0) {
+                console.warn("Aviso: Sem dados carregados para processamento visual.");
+                return;
+            }
+
+            const dadosPadronizados = dadosGlobais.map(item => {
+                return {
+                    data_matricula: item.data_matricula || item.data || "",
+                    aluno_nome: item.aluno_nome || item.aluno || "",
+                    curso: item.curso || "Não Informado",
+                    vendedor: item.vendedor_nome || item.vendedor || "Desconhecido"
+                };
+            });
+
+            if (abaAtiva === "graduacao") {
+                filtrados = dadosPadronizados.filter(item => {
+                    const textoCurso = String(item.curso).toLowerCase();
+                    return !textoCurso.includes("pós") && !textoCurso.includes("pos") && !textoCurso.includes("especialização") && !textoCurso.includes("mba");
+                });
+            } else if (abaAtiva === "pos") {
+                filtrados = dadosPadronizados.filter(item => {
+                    const textoCurso = String(item.curso).toLowerCase();
+                    return textoCurso.includes("pós") || textoCurso.includes("pos") || textoCurso.includes("especialização") || textoCurso.includes("mba");
+                });
+            } else {
+                filtrados = [...dadosPadronizados];
+            }
+
+            document.getElementById("cardTotalMatriculas").innerText = filtrados.length;
+            
+            const cursosUnicos = [...new Set(filtrados.map(d => d.curso).filter(Boolean))];
+            document.getElementById("cardTotalCursos").innerText = cursosUnicos.length;
+            document.getElementById("cardTotalConcursos").innerText = abaAtiva === "geral" ? "2" : "1";
+
+            const tabelaCorpo = document.getElementById("tabelaCorpo");
+            tabelaCorpo.innerHTML = "";
+            
+            filtrados.forEach(item => {
+                const dataFormatada = item.data_matricula ? String(item.data_matricula).split('T')[0].split('-').reverse().join('/') : '-';
+                const textoCursoLower = String(item.curso).toLowerCase();
+                const ehPos = textoCursoLower.includes("pós") || textoCursoLower.includes("pos") || textoCursoLower.includes("especialização") || textoCursoLower.includes("mba");
+                const tagNivel = ehPos ? "Pós" : "Graduação";
+                const badgeCorNivel = ehPos ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700";
+
+                tabelaCorpo.innerHTML += `
+                    <tr class="hover:bg-gray-50/80 transition-colors">
+                        <td class="p-4 font-mono text-xs text-gray-500">${dataFormatada}</td>
+                        <td class="p-4 font-semibold text-gray-900">${item.aluno_nome || '-'}</td>
+                        <td class="p-4 text-xs text-gray-600">${item.curso || '-'}</td>
+                        <td class="p-4"><span class="bg-slate-100 text-slate-700 px-2 py-1 rounded-md text-xs font-semibold border border-slate-200">${item.vendedor || '-'}</span></td>
+                        <td class="p-4 font-medium text-xs"><span class="px-2 py-0.5 rounded ${badgeCorNivel}">${tagNivel}</span></td>
+                    </tr>
+                `;
+            });
+
+            if (abaAtiva !== "injetadas") {
+                renderizarGraficos(filtrados);
+                configurarFiltroAtendentes(filtrados);
+            }
+        }
+
+        function renderizarGraficos(dadosEscopo) {
+            const contagemVendedores = {};
+            dadosEscopo.forEach(d => { if(d.vendedor) contagemVendedores[d.vendedor] = (contagemVendedores[d.vendedor] || 0) + 1; });
+            const vendOrdenados = Object.entries(contagemVendedores).sort((a,b) => b[1] - a[1]).slice(0,5);
+
+            const ctxVendedores = document.getElementById('graficoVendedores');
+            if (ctxVendedores) {
+                if (chartVendedores) chartVendedores.destroy();
+                chartVendedores = new Chart(ctxVendedores, {
+                    type: 'bar',
+                    data: {
+                        labels: vendOrdenados.map(v => v[0]),
+                        datasets: [{ label: 'Matrículas', data: vendOrdenados.map(v => v[1]), backgroundColor: '#2563eb', borderRadius: 8 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+
+            let contagemModalidades = { "Graduação": 0, "Pós-Graduação": 0 };
+            dadosEscopo.forEach(d => {
+                const cLower = String(d.curso).toLowerCase();
+                if(cLower.includes("pós") || cLower.includes("pos") || cLower.includes("especialização") || cLower.includes("mba")) {
+                    contagemModalidades["Pós-Graduação"]++;
+                } else {
+                    contagemModalidades["Graduação"]++;
+                }
+            });
+
+            const ctxCursos = document.getElementById('graficoCursos');
+            if (ctxCursos) {
+                if (chartConcursos) chartConcursos.destroy();
+                chartConcursos = new Chart(ctxCursos, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(contagemModalidades),
+                        datasets: [{ data: Object.values(contagemModalidades), backgroundColor: ['#3b82f6', '#8b5cf6'] }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+
+        function configurarFiltroAtendentes(dadosEscopo) {
+            const filtroSelect = document.getElementById("filtroAtendente");
+            if (!filtroSelect) return;
+            
+            const vendedorAtual = filtroSelect.value;
+            const listaVendedoresUnicos = [...new Set(dadosEscopo.map(d => d.vendedor).filter(Boolean))].sort();
+            
+            filtroSelect.innerHTML = '<option value="">Selecione um atendente...</option>';
+            listaVendedoresUnicos.forEach(vendedor => {
+                filtroSelect.innerHTML += `<option value="${vendedor}">${vendedor}</option>`;
+            });
+
+            if (listaVendedoresUnicos.includes(vendedorAtual)) {
+                filtroSelect.value = vendedorAtual;
+                executarCalculoMetas(vendedorAtual, dadosEscopo);
+            }
+
+            filtroSelect.onchange = function() {
+                executarCalculoMetas(this.value, dadosEscopo);
+            };
+        }
+
+        function executarCalculoMetas(vendedorSelecionado, dadosEscopo) {
+            const painelMetas = document.getElementById("painelMetasAtendente");
+            if (!vendedorSelecionado) { painelMetas.classList.add("hidden"); return; }
+            
+            painelMetas.classList.remove("hidden");
+            const dadosFiltrados = dadosEscopo.filter(d => d.vendedor === vendedorSelecionado);
+
+            const matriculasPorDia = {};
+            dadosFiltrados.forEach(d => {
+                if (d.data_matricula) {
+                    const dataFormatada = String(d.data_matricula).split('T')[0].split('-').reverse().join('/');
+                    matriculasPorDia[dataFormatada] = (matriculasPorDia[dataFormatada] || 0) + 1;
+                }
+            });
+
+            const diasOrdenados = Object.entries(matriculasPorDia).sort((a, b) => {
+                return b[0].split('/').reverse().join('').localeCompare(a[0].split('/').reverse().join(''));
+            });
+
+            let totalBatidas = 0;
+            let totalNaoBatidas = 0;
+            const listaDiasMetas = document.getElementById("listaDiasMetas");
+            listaDiasMetas.innerHTML = "";
+
+            diasOrdenados.forEach(([data, totalDoDia]) => {
+                const bateuMeta = totalDoDia >= META_DIARIA_VENDEDOR;
+                if (bateuMeta) totalBatidas++; else totalNaoBatidas++;
+
+                const badgeCor = bateuMeta ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+                const statusTexto = bateuMeta ? '✓ Meta Batida' : `⚠️ pendente (${totalDoDia}/${META_DIARIA_VENDEDOR})`;
+
+                listaDiasMetas.innerHTML += `
+                    <div class="flex justify-between items-center p-2 text-xs border border-gray-100 rounded-lg bg-gray-50/50">
+                        <span class="font-semibold text-gray-700">${data}</span>
+                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold tracking-wide uppercase ${badgeCor}">${statusTexto}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById("metasBatidas").innerText = totalBatidas;
+            document.getElementById("metasNaoBatidas").innerText = totalNaoBatidas;
+        }
+
+        async function inicializarDashboard() {
+            const statusEl = document.getElementById("statusApi");
+            try {
+                const resposta = await fetch(`${URL_API_GOOGLE}?token=${TOKEN_SEGURO}`);
+                const pacote = await resposta.json();
+                
+                if (pacote && Array.isArray(pacote.dados)) {
+                    dadosGlobais = pacote.dados;
+                } else if (pacote && Array.isArray(pacote.data)) {
+                    dadosGlobais = pacote.data;
+                } else if (Array.isArray(pacote)) {
+                    dadosGlobais = pacote;
+                }
+
+                if (dadosGlobais && dadosGlobais.length > 0) {
+                    statusEl.innerText = "API Conectada";
+                    statusEl.className = "text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200";
+                } else {
+                    throw new Error("Dados vazios recebidos da API.");
+                }
+
+            } catch (erro) {
+                console.warn("Conexão falhou. Rodando Modo de Demonstração estruturado:", erro);
+                
+                statusEl.innerText = "Modo Off-line / Demo";
+                statusEl.className = "text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200";
+                
+                dadosGlobais = [
+                    { data_matricula: "2026-07-01", aluno_nome: "Carlos Silva", curso: "Engenharia (Bacharelado)", vendedor_nome: "Caue" },
+                    { data_matricula: "2026-07-01", aluno_nome: "Ana Souza", curso: "Psicologia (Bacharelado)", vendedor_nome: "Caue" },
+                    { data_matricula: "2026-07-01", aluno_nome: "Mariana Costa", curso: "MBA em Gestão Empresarial", vendedor_nome: "Caroline" },
+                    { data_matricula: "2026-07-02", aluno_nome: "Pedro Santos", curso: "Ciência de Dados e Inteligência Artificial", vendedor_nome: "Nathielly" },
+                    { data_matricula: "2026-07-02", aluno_nome: "Julia Ribeiro", curso: "Pós em Direito Civil", vendedor_nome: "Caroline" }
+                ];
+            }
+
+            mudarAba("geral"); 
+        }
+
+        window.onload = inicializarDashboard;
+    </script>
+</body>
+</html>
